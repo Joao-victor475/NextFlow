@@ -1,0 +1,92 @@
+        :root {
+            --bg-primary: #1C6EE8;
+            --text-highlight: #2246C8;
+            --card-bg: #F6F7F9;
+            --text-light: #FFFFFF;
+            --accent-yellow: #FFC938;
+            --button-shadow: #5C6D8A;
+        }
+
+        .brand-header {
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .brand-logo-box {
+            background-color: var(--text-light);
+            color: var(--bg-primary);
+        }
+
+        .brand-card {
+            background-color: var(--text-light);
+            border: 1px solid rgba(92, 109, 138, 0.18);
+            box-shadow: 0 4px 14px rgba(34, 70, 200, 0.05);
+        }
+
+        .brand-title {
+            color: var(--text-highlight);
+        }
+
+        .brand-btn-primary {
+            background-color: var(--accent-yellow);
+            color: var(--text-light);
+            box-shadow: 0 3px 0 var(--button-shadow);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+            transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+        }
+
+        .brand-btn-primary:hover {
+            filter: brightness(0.97);
+        }
+
+        .brand-btn-primary:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 var(--button-shadow);
+        }
+
+        .brand-select {
+            background-color: var(--text-highlight);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .brand-select:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px var(--accent-yellow);
+        }
+
+        .brand-progress-track {
+            background-color: var(--card-bg);
+        }
+
+        .brand-progress-fill {
+            background-color: var(--accent-yellow);
+        }
+
+        .brand-tooltip {
+            background-color: var(--text-highlight);
+            color: var(--text-light);
+            box-shadow: 0 10px 24px rgba(34, 70, 200, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .brand-toast {
+            background-color: var(--text-highlight);
+            color: var(--text-light);
+            box-shadow: 0 10px 25px rgba(92, 109, 138, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .brand-card {
+                background-color: #1e293b;
+                border-color: #334155;
+                box-shadow: none;
+            }
+            .brand-title {
+                color: #ffffff;
+            }
+            .brand-progress-track {
+                background-color: #334155;
+            }
+        }

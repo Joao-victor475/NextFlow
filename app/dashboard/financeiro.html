@@ -1,21 +1,523 @@
-<!doctype html>
-<html lang="pt-br">
+<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Gestor - Financeiro</title>
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/dashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Financeiro - Vendas Mensais</title>
+    <!-- Carregando Tailwind CSS para estilização -->
+    <link rel="stylesheet" href="css/financ.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carregando D3.js para visualização de dados -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <!-- Carregando Fonte Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Carregando Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },  
+                    colors: {
+                        brand: {
+                            primary: '#1C6EE8',
+                            royal: '#2246C8',
+                            ice: '#F6F7F9',
+                            yellow: '#FFC938',
+                            slate: '#5C6D8A',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-  <div class="app">
-    <aside class="sidebar" id="sidebar"></aside>
-    <main class="main">
-      <header class="header" id="header"></header>
-      <section id="content"></section>
-    </main>
-  </div>
+<body class="bg-[#F6F7F9] dark:bg-slate-900 text-[#5C6D8A] dark:text-slate-100 font-sans antialiased transition-colors duration-200">
 
-  <script src="../js/section-pages.js"></script>
+    <!-- Container Principal -->
+    <div class="min-h-screen flex flex-col">
+        
+        <!-- Cabeçalho / Barra Superior -->
+        <header class="brand-header sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="brand-logo-box p-2 rounded-xl shadow-sm">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold tracking-tight text-white">FinançasPro</h1>
+                        <p class="text-xs text-[#F6F7F9]/90 hidden sm:block">Visão Geral de Performance Comercial</p>
+                    </div>
+                </div>
+
+                <!-- Controles / Filtros -->
+                <div class="flex items-center gap-3">
+                    <label for="yearFilter" class="sr-only">Selecionar Ano</label>
+                    <select id="yearFilter" class="brand-select text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
+                        <option value="2026" selected>Ano: 2026</option>
+                        <option value="2025">Ano: 2025</option>
+                        <option value="2024">Ano: 2024</option>
+                    </select>
+
+                    <button id="exportBtn" class="brand-btn-primary text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Exportar Relatório</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            
+            <!-- Notificação Toast (Substitui alert) -->
+            <div id="toastNotification" class="brand-toast hidden fixed bottom-5 right-5 px-5 py-3.5 rounded-2xl flex items-center gap-3 z-50 transition-all duration-300 transform translate-y-2 opacity-0">
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#FFC938]"></i>
+                <span id="toastMessage" class="text-sm font-medium">Ação realizada com sucesso!</span>
+            </div>
+
+            <!-- Grid de KPIs (Indicadores Principais) -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Card 1: Faturamento Total -->
+                <div class="brand-card p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Faturamento Anual</span>
+                        <div class="p-2.5 bg-[#1C6EE8]/10 text-[#1C6EE8] dark:text-blue-400 rounded-xl">
+                            <i data-lucide="dollar-sign" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="kpiTotal" class="brand-title text-2xl font-bold">R$ 0,00</h2>
+                        <span id="kpiTotalGrowth" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#1C6EE8]/15 text-[#2246C8] dark:bg-blue-900/40 dark:text-blue-300">
+                            +14.2%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Média Mensal -->
+                <div class="brand-card p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Média Mensal</span>
+                        <div class="p-2.5 bg-[#2246C8]/10 text-[#2246C8] dark:text-blue-300 rounded-xl">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="kpiAvg" class="brand-title text-2xl font-bold">R$ 0,00</h2>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-slate-700 text-[#2246C8] dark:text-slate-200 border border-[#5C6D8A]/20">
+                            Meta: R$ 80k
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Melhor Mês -->
+                <div class="brand-card p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Melhor Mês</span>
+                        <div class="p-2.5 bg-[#FFC938]/25 text-[#2246C8] dark:text-[#FFC938] rounded-xl">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between">
+                        <h2 id="kpiBestMonth" class="brand-title text-2xl font-bold">-</h2>
+                        <span id="kpiBestValue" class="text-xs font-semibold text-[#5C6D8A] dark:text-slate-400">
+                            R$ 0,00
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Atingimento da Meta -->
+                <div class="brand-card p-6 rounded-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Atingimento da Meta</span>
+                        <div class="p-2.5 bg-[#1C6EE8]/10 text-[#1C6EE8] dark:text-blue-400 rounded-xl">
+                            <i data-lucide="target" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex items-baseline justify-between">
+                            <h2 id="kpiTargetPct" class="brand-title text-2xl font-bold">0%</h2>
+                            <span class="text-xs text-[#5C6D8A] dark:text-slate-400">Alvo: R$ 960k</span>
+                        </div>
+                        <div class="brand-progress-track w-full rounded-full h-2.5 overflow-hidden">
+                            <div id="kpiTargetBar" class="brand-progress-fill h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção Principal do Gráfico Visual de Vendas Mensal -->
+            <section class="brand-card p-6 sm:p-8 rounded-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="brand-title text-lg font-bold">Desempenho de Vendas Mensais</h3>
+                        <p class="text-sm text-[#5C6D8A] dark:text-slate-400">Comparativo de receita realizada vs. meta estipulada (em R$)</p>
+                    </div>
+                    
+                    <!-- Legenda Visual -->
+                    <div class="flex items-center gap-5 text-xs font-medium">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-[#1C6EE8] inline-block"></span>
+                            <span class="text-[#5C6D8A] dark:text-slate-300">Acima da Meta</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-sm bg-[#5C6D8A]/50 dark:bg-slate-500 inline-block"></span>
+                            <span class="text-[#5C6D8A] dark:text-slate-300">Abaixo da Meta</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 border-t-2 border-dashed border-[#FFC938] inline-block"></span>
+                            <span class="text-[#5C6D8A] dark:text-slate-300">Meta (R$ 80k)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Container Responsivo do Gráfico D3 -->
+                <div class="relative w-full">
+                    <div id="chartContainer" class="w-full h-80 sm:h-96"></div>
+                    <!-- Tooltip Flutuante -->
+                    <div id="chartTooltip" class="brand-tooltip pointer-events-none opacity-0 absolute text-xs rounded-xl py-2.5 px-3.5 transition-opacity duration-150 z-20">
+                        <div id="tooltipMonth" class="font-bold text-sm mb-1 text-[#FFC938]">Mês</div>
+                        <div class="flex justify-between gap-4">
+                            <span class="text-[#F6F7F9]/85">Vendas:</span>
+                            <span id="tooltipSales" class="font-semibold">R$ 0</span>
+                        </div>
+                        <div class="flex justify-between gap-4">
+                            <span class="text-[#F6F7F9]/85">Meta:</span>
+                            <span id="tooltipTarget" class="font-semibold">R$ 0</span>
+                        </div>
+                        <div id="tooltipDiff" class="mt-1 pt-1 border-t border-white/20 font-medium text-right"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tabela Detalhada de Fechamento Mensal -->
+            <section class="brand-card rounded-2xl overflow-hidden">
+                <div class="p-6 border-b border-[#5C6D8A]/15 dark:border-slate-700 flex items-center justify-between">
+                    <div>
+                        <h3 class="brand-title text-base font-bold">Detalhamento Mensal</h3>
+                        <p class="text-xs text-[#5C6D8A] dark:text-slate-400">Valores consolidados por mês de competência</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#F6F7F9] dark:bg-slate-900/60 text-[#2246C8] dark:text-slate-300 text-xs uppercase tracking-wider border-b border-[#5C6D8A]/15 dark:border-slate-700">
+                                <th class="py-3.5 px-6 font-semibold">Mês</th>
+                                <th class="py-3.5 px-6 font-semibold">Vendas Realizadas</th>
+                                <th class="py-3.5 px-6 font-semibold">Meta Mensal</th>
+                                <th class="py-3.5 px-6 font-semibold">Variação</th>
+                                <th class="py-3.5 px-6 font-semibold">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTableBody" class="divide-y divide-[#5C6D8A]/15 dark:divide-slate-700 text-sm">
+                            <!-- Linhas geradas dinamicamente via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Inicializar ícones Lucide
+        lucide.createIcons();
+
+        // Dados financeiros simulados por ano
+        const financialData = {
+            "2026": [
+                { month: "Jan", fullMonth: "Janeiro", sales: 72000, target: 80000 },
+                { month: "Fev", fullMonth: "Fevereiro", sales: 78500, target: 80000 },
+                { month: "Mar", fullMonth: "Março", sales: 89000, target: 80000 },
+                { month: "Abr", fullMonth: "Abril", sales: 84200, target: 80000 },
+                { month: "Mai", fullMonth: "Maio", sales: 95000, target: 80000 },
+                { month: "Jun", fullMonth: "Junho", sales: 91500, target: 80000 },
+                { month: "Jul", fullMonth: "Julho", sales: 76000, target: 80000 },
+                { month: "Ago", fullMonth: "Agosto", sales: 88400, target: 80000 },
+                { month: "Set", fullMonth: "Setembro", sales: 94000, target: 80000 },
+                { month: "Out", fullMonth: "Outubro", sales: 102500, target: 80000 },
+                { month: "Nov", fullMonth: "Novembro", sales: 118000, target: 80000 },
+                { month: "Dez", fullMonth: "Dezembro", sales: 132000, target: 80000 }
+            ],
+            "2025": [
+                { month: "Jan", fullMonth: "Janeiro", sales: 65000, target: 75000 },
+                { month: "Fev", fullMonth: "Fevereiro", sales: 68000, target: 75000 },
+                { month: "Mar", fullMonth: "Março", sales: 74500, target: 75000 },
+                { month: "Abr", fullMonth: "Abril", sales: 79000, target: 75000 },
+                { month: "Mai", fullMonth: "Maio", sales: 82000, target: 75000 },
+                { month: "Jun", fullMonth: "Junho", sales: 77000, target: 75000 },
+                { month: "Jul", fullMonth: "Julho", sales: 71000, target: 75000 },
+                { month: "Ago", fullMonth: "Agosto", sales: 80500, target: 75000 },
+                { month: "Set", fullMonth: "Setembro", sales: 84000, target: 75000 },
+                { month: "Out", fullMonth: "Outubro", sales: 89000, target: 75000 },
+                { month: "Nov", fullMonth: "Novembro", sales: 105000, target: 75000 },
+                { month: "Dez", fullMonth: "Dezembro", sales: 115000, target: 75000 }
+            ],
+            "2024": [
+                { month: "Jan", fullMonth: "Janeiro", sales: 54000, target: 65000 },
+                { month: "Fev", fullMonth: "Fevereiro", sales: 58000, target: 65000 },
+                { month: "Mar", fullMonth: "Março", sales: 62000, target: 65000 },
+                { month: "Abr", fullMonth: "Abril", sales: 66000, target: 65000 },
+                { month: "Mai", fullMonth: "Maio", sales: 70000, target: 65000 },
+                { month: "Jun", fullMonth: "Junho", sales: 64000, target: 65000 },
+                { month: "Jul", fullMonth: "Julho", sales: 61000, target: 65000 },
+                { month: "Ago", fullMonth: "Agosto", sales: 68500, target: 65000 },
+                { month: "Set", fullMonth: "Setembro", sales: 72000, target: 65000 },
+                { month: "Out", fullMonth: "Outubro", sales: 76000, target: 65000 },
+                { month: "Nov", fullMonth: "Novembro", sales: 88000, target: 65000 },
+                { month: "Dez", fullMonth: "Dezembro", sales: 96000, target: 65000 }
+            ]
+        };
+
+        // Formatador de moeda BRL
+        const formatBRL = (value) => {
+            return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        };
+
+        // Formatador compacto para eixo Y (ex: R$ 80k)
+        const formatCompactBRL = (value) => {
+            if (value === 0) return 'R$ 0';
+            return 'R$ ' + (value / 1000) + 'k';
+        };
+
+        let currentYear = "2026";
+
+        // Atualizar KPIs e Tabela
+        function updateDashboardSummary(data) {
+            const totalSales = data.reduce((acc, item) => acc + item.sales, 0);
+            const totalTarget = data.reduce((acc, item) => acc + item.target, 0);
+            const avgSales = totalSales / data.length;
+            const bestMonthObj = data.reduce((prev, current) => (prev.sales > current.sales) ? prev : current);
+            const targetPercentage = Math.round((totalSales / totalTarget) * 100);
+
+            document.getElementById('kpiTotal').textContent = formatBRL(totalSales);
+            document.getElementById('kpiAvg').textContent = formatBRL(avgSales);
+            document.getElementById('kpiBestMonth').textContent = bestMonthObj.fullMonth;
+            document.getElementById('kpiBestValue').textContent = formatBRL(bestMonthObj.sales);
+            document.getElementById('kpiTargetPct').textContent = `${targetPercentage}%`;
+            document.getElementById('kpiTargetBar').style.width = `${Math.min(targetPercentage, 100)}%`;
+
+            // Atualizar Tabela
+            const tbody = document.getElementById('salesTableBody');
+            tbody.innerHTML = '';
+
+            data.forEach(item => {
+                const diff = item.sales - item.target;
+                const diffPct = ((diff / item.target) * 100).toFixed(1);
+                const isPositive = diff >= 0;
+
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-[#F6F7F9] dark:hover:bg-slate-700/40 transition-colors';
+                row.innerHTML = `
+                    <td class="py-3.5 px-6 font-medium text-[#2246C8] dark:text-white">${item.fullMonth}</td>
+                    <td class="py-3.5 px-6 font-semibold text-slate-800 dark:text-slate-200">${formatBRL(item.sales)}</td>
+                    <td class="py-3.5 px-6 text-[#5C6D8A] dark:text-slate-400">${formatBRL(item.target)}</td>
+                    <td class="py-3.5 px-6 font-semibold ${isPositive ? 'text-[#1C6EE8] dark:text-blue-400' : 'text-[#5C6D8A] dark:text-slate-400'}">
+                        ${isPositive ? '+' : ''}${diffPct}%
+                    </td>
+                    <td class="py-3.5 px-6">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                            isPositive 
+                            ? 'bg-[#FFC938]/25 text-[#2246C8] dark:bg-[#FFC938]/20 dark:text-[#FFC938]' 
+                            : 'bg-[#F6F7F9] text-[#5C6D8A] dark:bg-slate-700 dark:text-slate-300'
+                        }">
+                            ${isPositive ? 'Meta Batida' : 'Abaixo da Meta'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Renderizar Gráfico D3 Responsivo
+        function renderChart(data) {
+            const container = document.getElementById('chartContainer');
+            container.innerHTML = ''; // Limpar gráfico anterior
+
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            const margin = { top: 20, right: 20, bottom: 35, left: 60 };
+            const innerWidth = width - margin.left - margin.right;
+            const innerHeight = height - margin.top - margin.bottom;
+
+            const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const axisColor = isDark ? '#94a3b8' : '#5C6D8A';
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+
+            const svg = d3.select('#chartContainer')
+                .append('svg')
+                .attr('width', width)
+                .attr('height', height)
+                .append('g')
+                .attr('transform', `translate(${margin.left},${margin.top})`);
+
+            // Escalas
+            const x = d3.scaleBand()
+                .domain(data.map(d => d.month))
+                .range([0, innerWidth])
+                .padding(0.32);
+
+            const maxVal = Math.max(d3.max(data, d => d.sales), d3.max(data, d => d.target)) * 1.15;
+            const y = d3.scaleLinear()
+                .domain([0, maxVal])
+                .range([innerHeight, 0]);
+
+            // Linhas de grade horizontais
+            svg.append('g')
+                .attr('class', 'grid')
+                .call(d3.axisLeft(y).ticks(5).tickSize(-innerWidth).tickFormat(''))
+                .selectAll('line')
+                .attr('stroke', gridColor)
+                .attr('stroke-dasharray', '3,3');
+            svg.select('.grid .domain').remove();
+
+            // Eixo X
+            const xAxis = svg.append('g')
+                .attr('transform', `translate(0,${innerHeight})`)
+                .call(d3.axisBottom(x).tickSize(0));
+            xAxis.select('.domain').attr('stroke', gridColor);
+            xAxis.selectAll('text')
+                .attr('fill', axisColor)
+                .attr('dy', '12px')
+                .style('font-size', '12px')
+                .style('font-weight', '500');
+
+            // Eixo Y
+            const yAxis = svg.append('g')
+                .call(d3.axisLeft(y).ticks(5).tickFormat(formatCompactBRL).tickSize(0));
+            yAxis.select('.domain').remove();
+            yAxis.selectAll('text')
+                .attr('fill', axisColor)
+                .attr('dx', '-8px')
+                .style('font-size', '12px');
+
+            // Tooltip
+            const tooltip = document.getElementById('chartTooltip');
+
+            // Barras com cantos arredondados no topo
+            svg.selectAll('.bar')
+                .data(data)
+                .enter()
+                .append('rect')
+                .attr('class', 'bar transition-opacity duration-200 cursor-pointer')
+                .attr('x', d => x(d.month))
+                .attr('width', x.bandwidth())
+                .attr('y', innerHeight)
+                .attr('height', 0)
+                .attr('rx', 6)
+                .attr('fill', d => d.sales >= d.target ? '#1C6EE8' : (isDark ? '#64748b' : '#5C6D8A'))
+                .attr('fill-opacity', d => d.sales >= d.target ? 1 : 0.65)
+                .on('mouseover', function(event, d) {
+                    d3.select(this).attr('fill', d.sales >= d.target ? '#2246C8' : '#5C6D8A').attr('fill-opacity', 1);
+                    
+                    const diff = d.sales - d.target;
+                    const isPositive = diff >= 0;
+                    
+                    document.getElementById('tooltipMonth').textContent = d.fullMonth;
+                    document.getElementById('tooltipSales').textContent = formatBRL(d.sales);
+                    document.getElementById('tooltipTarget').textContent = formatBRL(d.target);
+                    
+                    const diffEl = document.getElementById('tooltipDiff');
+                    diffEl.textContent = `${isPositive ? '+' : ''}${formatBRL(diff)} vs meta`;
+                    diffEl.className = `mt-1 pt-1 border-t border-white/20 font-semibold text-right ${isPositive ? 'text-[#FFC938]' : 'text-[#F6F7F9]/80'}`;
+                    
+                    tooltip.style.opacity = '1';
+                })
+                .on('mousemove', function(event) {
+                    const rect = container.getBoundingClientRect();
+                    const xPos = event.clientX - rect.left;
+                    const yPos = event.clientY - rect.top;
+                    
+                    // Evitar que o tooltip saia da tela à direita
+                    const tooltipWidth = tooltip.offsetWidth || 160;
+                    const leftOffset = (xPos + tooltipWidth + 20 > rect.width) ? (xPos - tooltipWidth - 15) : (xPos + 15);
+                    
+                    tooltip.style.left = `${leftOffset}px`;
+                    tooltip.style.top = `${Math.max(10, yPos - 40)}px`;
+                })
+                .on('mouseout', function(event, d) {
+                    d3.select(this)
+                        .attr('fill', d.sales >= d.target ? '#1C6EE8' : (isDark ? '#64748b' : '#5C6D8A'))
+                        .attr('fill-opacity', d.sales >= d.target ? 1 : 0.65);
+                    tooltip.style.opacity = '0';
+                })
+                .transition()
+                .duration(650)
+                .ease(d3.easeCubicOut)
+                .attr('y', d => y(d.sales))
+                .attr('height', d => innerHeight - y(d.sales));
+
+            // Linha tracejada da meta mensal
+            const avgTarget = data[0].target;
+            svg.append('line')
+                .attr('x1', 0)
+                .attr('x2', innerWidth)
+                .attr('y1', y(avgTarget))
+                .attr('y2', y(avgTarget))
+                .attr('stroke', '#FFC938')
+                .attr('stroke-width', 2.5)
+                .attr('stroke-dasharray', '6,4');
+        }
+
+        // Função para exibir notificação Toast
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        // Inicialização e Eventos
+        function init() {
+            const data = financialData[currentYear];
+            updateDashboardSummary(data);
+            renderChart(data);
+        }
+
+        document.getElementById('yearFilter').addEventListener('change', (e) => {
+            currentYear = e.target.value;
+            init();
+            showToast(`Exibindo dados financeiros de ${currentYear}`);
+        });
+
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const data = financialData[currentYear];
+            let csvContent = "Mes,Vendas Realizadas,Meta Mensal\n";
+            data.forEach(row => {
+                csvContent += `${row.fullMonth},${row.sales},${row.target}\n`;
+            });
+            
+            // Copiar para área de transferência como alternativa rápida e segura
+            const tempInput = document.createElement('textarea');
+            tempInput.value = csvContent;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            showToast(`Relatório CSV (${currentYear}) copiado para a área de transferência!`);
+        });
+
+        // Redimensionar gráfico suavemente ao mudar o tamanho da tela
+        let resizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                renderChart(financialData[currentYear]);
+            }, 150);
+        });
+
+        window.addEventListener('load', init);
+    </script>
 </body>
 </html>
