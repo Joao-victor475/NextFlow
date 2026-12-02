@@ -259,11 +259,32 @@
           return mapa[checked.id] || mapa['pm-pix'];
         };
 
+        let vendaRegistrada = false;
+        let numeroVendaAtual = '';
+
         const atualizarRecibo = () => {
           if (!reciboEl) return;
           const { valorTotal } = calcularTotais();
           const metodo = obterMetodoSelecionado();
-          const numeroVenda = '#' + String(Math.floor(10000000 + Math.random() * 90000000));
+          if (!vendaRegistrada) {
+            numeroVendaAtual = `#${String(Math.floor(10000000 + Math.random() * 90000000))}`;
+            if (!window.NextFlowSales) {
+              throw new Error('O armazenamento de vendas não foi carregado.');
+            }
+            window.NextFlowSales.salvar({
+              id: numeroVendaAtual,
+              dataHora: new Date().toISOString(),
+              pagamento: metodo.label,
+              total: valorTotal,
+              itens: carrinho.map((item) => ({
+                nome: item.nome,
+                quantidade: item.quantidade,
+                precoUnitario: item.precoUnitario,
+                subtotal: item.quantidade * item.precoUnitario
+              }))
+            });
+            vendaRegistrada = true;
+          }
 
           reciboEl.innerHTML = '';
 
@@ -288,7 +309,7 @@
           };
 
           const vendaStrong = document.createElement('strong');
-          vendaStrong.textContent = numeroVenda;
+          vendaStrong.textContent = numeroVendaAtual;
           addLinha('Venda', vendaStrong);
 
           carrinho.forEach((item) => {
@@ -306,11 +327,21 @@
         };
 
         if (confirmarPagLink) {
-          confirmarPagLink.addEventListener('click', atualizarRecibo);
+          confirmarPagLink.addEventListener('click', (ev) => {
+            try {
+              atualizarRecibo();
+            } catch (error) {
+              ev.preventDefault();
+              console.error('Não foi possível registrar a venda.', error);
+              alert('Não foi possível registrar a venda. Verifique o armazenamento do navegador e tente novamente.');
+            }
+          });
         }
 
         const resetarVenda = () => {
           carrinho = clonarItens(itensIniciais);
+          vendaRegistrada = false;
+          numeroVendaAtual = '';
           if (codigoInput) codigoInput.value = '';
           const pixRadio = document.getElementById('pm-pix');
           if (pixRadio) pixRadio.checked = true;
