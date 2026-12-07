@@ -1,21 +1,371 @@
 <!doctype html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Gestor - Fornecedores</title>
-  <link rel="stylesheet" href="../css/style.css">
-  <link rel="stylesheet" href="../css/dashboard.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle de Estoque — Mercado Bom Preço</title>
+  <link rel="stylesheet" href="css/style2.css">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: var(--bg);
+      color: #17231d;
+      font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+    }
+
+    .stock-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 1.25rem clamp(1rem, 4vw, 3rem);
+    }
+
+    .stock-header .logo-box { flex: 0 0 auto; }
+    .stock-header .store-name { line-height: 1.1; }
+    .stock-subtitle { color: rgba(255,255,255,.82); font-weight: 500; }
+    .stock-main { max-width: 1440px; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+    .stock-stat { height: 100%; }
+    .stock-stat .stat-icon {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 1.5rem;
+    }
+    .stock-stat .stat-icon.stock-warning { background: var(--accent); color: var(--ink); }
+    .stock-stat .stat-value { font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 800; line-height: 1.1; }
+    .stock-toolbar .form-control { min-height: 48px; }
+    .stock-table-wrap { overflow-x: auto; }
+    .stock-table { min-width: 760px; vertical-align: middle; }
+    .stock-table thead th {
+      background: var(--primary-soft);
+      color: var(--ink);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+    }
+    .stock-table .thumb { width: 56px; font-size: 1.9rem; }
+    .stock-table .badge { font-size: .9rem; }
+    .stock-table .btn { border-radius: 12px; }
+    .btn-edit { border: 1px solid var(--border); background: #fff; color: var(--ink); }
+    .btn-edit:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-remove { border: 1px solid #f1c7c3; background: #fff; color: var(--danger); }
+    .btn-remove:hover { background: var(--danger); color: #fff; }
+    .modal-content { border: 0; border-radius: 24px; }
+    .modal-header { border-bottom-color: var(--border); }
+    .modal-footer { border-top-color: var(--border); }
+    .form-label { font-weight: 700; }
+
+    @media (max-width: 575.98px) {
+      .stock-header { align-items: flex-start !important; }
+      .stock-header .logo-box { width: 54px; height: 54px; font-size: 1.7rem; }
+      .stock-header .store-name { font-size: 1.25rem; }
+      .stock-header .btn { white-space: nowrap; font-size: .85rem; }
+      .stock-main { padding-top: 1.25rem; }
+    }
+  </style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar" id="sidebar"></aside>
-    <main class="main">
-      <header class="header" id="header"></header>
-      <section id="content"></section>
-    </main>
+  <header class="stock-header d-flex align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+      <div class="logo-box"><i class="bi bi-cart3"></i></div>
+      <div>
+        <div class="store-name">Mercado Bom Preço</div>
+        <div class="stock-subtitle"><i class="bi bi-box-seam me-1"></i>Controle de Estoque</div>
+      </div>
+    </div>
+    <a class="btn btn-cancel" href="../../index2.html">
+      <i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline">Voltar ao </span>PDV
+    </a>
+  </header>
+
+  <main class="stock-main">
+    <div id="stock-alert" class="alert alert-danger d-none" role="alert"></div>
+    <section class="row g-3 mb-4" aria-label="Resumo do estoque">
+      <div class="col-md-4">
+        <article class="panel stock-stat d-flex align-items-center gap-3">
+          <div class="stat-icon"><i class="bi bi-tags"></i></div>
+          <div><div class="text-secondary fw-bold">Total de Produtos Cadastrados</div><div id="total-products" class="stat-value">0</div></div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="panel stock-stat d-flex align-items-center gap-3">
+          <div class="stat-icon"><i class="bi bi-boxes"></i></div>
+          <div><div class="text-secondary fw-bold">Total de Itens em Estoque</div><div id="total-units" class="stat-value">0</div></div>
+        </article>
+      </div>
+      <div class="col-md-4">
+        <article class="panel stock-stat d-flex align-items-center gap-3">
+          <div class="stat-icon stock-warning"><i class="bi bi-exclamation-triangle"></i></div>
+          <div><div class="text-secondary fw-bold">Alerta de Estoque Baixo</div><div id="low-stock" class="stat-value">0</div></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="stock-toolbar d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div class="input-group">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input id="product-search" class="form-control" type="search" placeholder="Buscar por nome ou código de barras" aria-label="Buscar mercadoria">
+        </div>
+        <button id="add-product" type="button" class="btn btn-primary-store px-4 text-nowrap">
+          <i class="bi bi-plus-lg me-2"></i>Adicionar Mercadoria
+        </button>
+      </div>
+
+      <div class="stock-table-wrap">
+        <table class="table stock-table">
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col">Código de Barras</th>
+              <th scope="col">Nome do Produto</th>
+              <th scope="col">Preço Unitário</th>
+              <th scope="col">Quantidade em Estoque</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="products-table"></tbody>
+        </table>
+        <div id="empty-results" class="text-center text-secondary py-4 d-none">Nenhuma mercadoria encontrada.</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="product-modal" tabindex="-1" aria-labelledby="product-modal-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form id="product-form" class="modal-content">
+        <div class="modal-header">
+          <h2 id="product-modal-title" class="modal-title fs-4 fw-bold">Adicionar Mercadoria</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <input id="product-id" type="hidden">
+          <div class="mb-3">
+            <label for="product-name" class="form-label">Nome do produto</label>
+            <input id="product-name" class="form-control" type="text" maxlength="120" required>
+          </div>
+          <div class="mb-3">
+            <label for="product-code" class="form-label">Código de barras</label>
+            <input id="product-code" class="form-control" type="text" inputmode="numeric" maxlength="32" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="product-price" class="form-label">Preço (R$)</label>
+              <input id="product-price" class="form-control" type="number" min="0" step="0.01" required>
+            </div>
+            <div class="col-sm-6">
+              <label for="product-quantity" class="form-label">Quantidade</label>
+              <input id="product-quantity" class="form-control" type="number" min="0" step="1" required>
+            </div>
+            <div class="col-sm-6">
+              <label for="product-emoji" class="form-label">Emoji / ícone</label>
+              <input id="product-emoji" class="form-control" type="text" maxlength="8" value="🛒">
+            </div>
+            <div class="col-sm-6">
+              <label for="product-color" class="form-label">Cor de fundo</label>
+              <input id="product-color" class="form-control form-control-color w-100" type="color" value="#eef2ea" title="Escolha a cor de fundo">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary-store px-4">Salvar mercadoria</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <script src="../js/section-pages.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'mercado_bom_preco_estoque';
+      const produtosIniciais = [
+        { id: 'produto-7891000500509', codigo_barras: '7891000500509', nome: 'Refrigerante Cola 350ml', preco: 4.50, quantidade: 20, emoji: '🥤', cor_fundo: '#F4DCDC' },
+        { id: 'produto-7891001001009', codigo_barras: '7891001001009', nome: 'Chocolate ao Leite Barra 90g', preco: 7.50, quantidade: 20, emoji: '🍫', cor_fundo: '#EBDDD3' },
+        { id: 'produto-7891002002002', codigo_barras: '7891002002002', nome: 'Salgadinho de Milho 140g', preco: 12.00, quantidade: 20, emoji: '🍿', cor_fundo: '#FBEFC6' },
+        { id: 'produto-7891003003003', codigo_barras: '7891003003003', nome: 'Água Mineral sem Gás 500ml', preco: 2.50, quantidade: 20, emoji: '💧', cor_fundo: '#DCEBF4' },
+        { id: 'produto-7891004004004', codigo_barras: '7891004004004', nome: 'Biscoito Recheado 120g', preco: 3.99, quantidade: 20, emoji: '🍪', cor_fundo: '#F6EBD9' },
+        { id: 'produto-7891005005005', codigo_barras: '7891005005005', nome: 'Suco de Laranja 1L', preco: 8.90, quantidade: 20, emoji: '🍊', cor_fundo: '#FCE5C8' }
+      ];
+
+      const table = document.getElementById('products-table');
+      const search = document.getElementById('product-search');
+      const form = document.getElementById('product-form');
+      const modal = new bootstrap.Modal(document.getElementById('product-modal'));
+      const alertEl = document.getElementById('stock-alert');
+      let products = [];
+
+      const reportError = (error) => {
+        console.error('Não foi possível acessar o estoque local.', error);
+        alertEl.textContent = 'Não foi possível acessar o estoque salvo neste navegador. Verifique as configurações de armazenamento e tente novamente.';
+        alertEl.classList.remove('d-none');
+      };
+
+      const saveProducts = (nextProducts) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextProducts));
+        products = nextProducts;
+        alertEl.classList.add('d-none');
+        render();
+      };
+
+      const loadProducts = () => {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored === null) {
+            saveProducts(produtosIniciais);
+            return;
+          }
+          const parsed = JSON.parse(stored);
+          if (!Array.isArray(parsed)) throw new TypeError('O estoque salvo não é uma lista de produtos.');
+          products = parsed;
+          render();
+        } catch (error) {
+          reportError(error);
+        }
+      };
+
+      const formatBRL = (value) => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+      const makeCell = (text, className) => {
+        const cell = document.createElement('td');
+        if (className) cell.className = className;
+        cell.textContent = text;
+        return cell;
+      };
+
+      const render = () => {
+        const query = search.value.trim().toLocaleLowerCase('pt-BR');
+        const filtered = products.filter((product) =>
+          product.nome.toLocaleLowerCase('pt-BR').includes(query) ||
+          String(product.codigo_barras).toLocaleLowerCase('pt-BR').includes(query)
+        );
+        table.replaceChildren();
+        document.getElementById('total-products').textContent = String(products.length);
+        document.getElementById('total-units').textContent = String(products.reduce((sum, product) => sum + Number(product.quantidade), 0));
+        document.getElementById('low-stock').textContent = String(products.filter((product) => Number(product.quantidade) < 5).length);
+        document.getElementById('empty-results').classList.toggle('d-none', filtered.length > 0);
+
+        filtered.forEach((product) => {
+          const row = document.createElement('tr');
+          const thumbCell = document.createElement('td');
+          const thumb = document.createElement('div');
+          thumb.className = 'thumb';
+          thumb.style.setProperty('--c', product.cor_fundo);
+          thumb.textContent = product.emoji || '🛒';
+          thumbCell.appendChild(thumb);
+          row.appendChild(thumbCell);
+          row.appendChild(makeCell(product.codigo_barras));
+          row.appendChild(makeCell(product.nome, 'fw-bold'));
+          row.appendChild(makeCell(formatBRL(product.preco)));
+
+          const quantityCell = document.createElement('td');
+          const badge = document.createElement('span');
+          const quantity = Number(product.quantidade);
+          badge.className = `badge ${quantity <= 0 ? 'text-bg-danger' : quantity < 5 ? 'text-bg-warning' : 'text-bg-success'}`;
+          badge.textContent = `${quantity} unidade${quantity === 1 ? '' : 's'}`;
+          quantityCell.appendChild(badge);
+          row.appendChild(quantityCell);
+
+          const actions = document.createElement('td');
+          actions.className = 'text-nowrap';
+          const editButton = document.createElement('button');
+          editButton.type = 'button';
+          editButton.className = 'btn btn-sm btn-edit me-2';
+          editButton.setAttribute('aria-label', `Editar ${product.nome}`);
+          editButton.innerHTML = '<i class="bi bi-pencil-square"></i>';
+          editButton.addEventListener('click', () => openEditor(product));
+          const removeButton = document.createElement('button');
+          removeButton.type = 'button';
+          removeButton.className = 'btn btn-sm btn-remove';
+          removeButton.setAttribute('aria-label', `Remover ${product.nome}`);
+          removeButton.innerHTML = '<i class="bi bi-trash3"></i>';
+          removeButton.addEventListener('click', () => {
+            if (!window.confirm(`Remover "${product.nome}" do estoque?`)) return;
+            try {
+              saveProducts(products.filter((item) => item.id !== product.id));
+            } catch (error) {
+              reportError(error);
+            }
+          });
+          actions.append(editButton, removeButton);
+          row.appendChild(actions);
+          table.appendChild(row);
+        });
+      };
+
+      const openEditor = (product) => {
+        form.reset();
+        document.getElementById('product-id').value = product ? product.id : '';
+        document.getElementById('product-modal-title').textContent = product ? 'Editar Mercadoria' : 'Adicionar Mercadoria';
+        document.getElementById('product-name').value = product ? product.nome : '';
+        document.getElementById('product-code').value = product ? product.codigo_barras : '';
+        document.getElementById('product-price').value = product ? product.preco : '';
+        document.getElementById('product-quantity').value = product ? product.quantidade : '20';
+        document.getElementById('product-emoji').value = product ? product.emoji : '🛒';
+        document.getElementById('product-color').value = product ? product.cor_fundo : '#eef2ea';
+        modal.show();
+      };
+
+      document.getElementById('add-product').addEventListener('click', () => openEditor(null));
+      search.addEventListener('input', render);
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const id = document.getElementById('product-id').value;
+        const product = {
+          id: id || `produto-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          nome: document.getElementById('product-name').value.trim(),
+          codigo_barras: document.getElementById('product-code').value.trim(),
+          preco: Number(document.getElementById('product-price').value),
+          quantidade: Number(document.getElementById('product-quantity').value),
+          emoji: document.getElementById('product-emoji').value.trim() || '🛒',
+          cor_fundo: document.getElementById('product-color').value
+        };
+        if (!product.nome || !product.codigo_barras || !Number.isFinite(product.preco) || product.preco < 0 ||
+            !Number.isInteger(product.quantidade) || product.quantidade < 0) {
+          form.reportValidity();
+          return;
+        }
+        if (products.some((item) => item.codigo_barras === product.codigo_barras && item.id !== id)) {
+          document.getElementById('product-code').setCustomValidity('Este código de barras já está cadastrado.');
+          document.getElementById('product-code').reportValidity();
+          document.getElementById('product-code').setCustomValidity('');
+          return;
+        }
+        try {
+          const nextProducts = id
+            ? products.map((item) => item.id === id ? product : item)
+            : [...products, product];
+          saveProducts(nextProducts);
+          modal.hide();
+        } catch (error) {
+          reportError(error);
+        }
+      });
+
+      window.addEventListener('storage', (event) => {
+        if (event.key !== STORAGE_KEY) return;
+        try {
+          if (event.newValue === null) {
+            products = [];
+          } else {
+            const parsed = JSON.parse(event.newValue);
+            if (!Array.isArray(parsed)) throw new TypeError('O estoque sincronizado não é uma lista de produtos.');
+            products = parsed;
+          }
+          render();
+        } catch (error) {
+          reportError(error);
+        }
+      });
+
+      loadProducts();
+    })();
+  </script>
 </body>
 </html>
