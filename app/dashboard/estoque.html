@@ -87,22 +87,32 @@
   <main class="stock-main">
     <div id="stock-alert" class="alert alert-danger d-none" role="alert"></div>
     <section class="row g-3 mb-4" aria-label="Resumo do estoque">
-      <div class="col-md-4">
+      <div class="col-md-6 col-xl-3">
         <article class="panel stock-stat d-flex align-items-center gap-3">
           <div class="stat-icon"><i class="bi bi-tags"></i></div>
           <div><div class="text-secondary fw-bold">Total de Produtos Cadastrados</div><div id="total-products" class="stat-value">0</div></div>
         </article>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-6 col-xl-3">
         <article class="panel stock-stat d-flex align-items-center gap-3">
           <div class="stat-icon"><i class="bi bi-boxes"></i></div>
           <div><div class="text-secondary fw-bold">Total de Itens em Estoque</div><div id="total-units" class="stat-value">0</div></div>
         </article>
       </div>
-      <div class="col-md-4">
+      <div class="col-md-6 col-xl-3">
         <article class="panel stock-stat d-flex align-items-center gap-3">
           <div class="stat-icon stock-warning"><i class="bi bi-exclamation-triangle"></i></div>
           <div><div class="text-secondary fw-bold">Alerta de Estoque Baixo</div><div id="low-stock" class="stat-value">0</div></div>
+        </article>
+      </div>
+      <div class="col-md-6 col-xl-3">
+        <article class="panel stock-stat d-flex align-items-center gap-3">
+          <div class="stat-icon"><i class="bi bi-cash-stack"></i></div>
+          <div>
+            <div class="text-secondary fw-bold">Valor em Estoque</div>
+            <div id="stock-value" class="stat-value">R$ 0,00</div>
+            <small class="text-secondary"></small>
+          </div>
         </article>
       </div>
     </section>
@@ -249,6 +259,9 @@
         document.getElementById('total-products').textContent = String(products.length);
         document.getElementById('total-units').textContent = String(products.reduce((sum, product) => sum + Number(product.quantidade), 0));
         document.getElementById('low-stock').textContent = String(products.filter((product) => Number(product.quantidade) < 5).length);
+        document.getElementById('stock-value').textContent = formatBRL(
+          products.reduce((sum, product) => sum + Number(product.preco) * Number(product.quantidade), 0)
+        );
         document.getElementById('empty-results').classList.toggle('d-none', filtered.length > 0);
 
         filtered.forEach((product) => {
