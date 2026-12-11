@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Autoatendimento — Mercado Bom Preço</title>
   <link rel="stylesheet" href="app/dashboard/css/style2.css">
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap"rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 </head>
@@ -25,9 +25,17 @@
      ╚══════════════════════════════════════════════════════════╝ -->
     <section id="inicio" class="tela">
       <!-- [INTEGRAÇÃO PDV]: Logo e nome da loja (config.logo_url, config.loja_nome) -->
-      <header class="d-flex align-items-center gap-3 mb-4">
-        <div class="logo-box"><i class="bi bi-cart3"></i></div>
-        <span class="store-name">Mercado Bom Preço</span>
+      <header class="d-flex align-items-center justify-content-between gap-3 mb-4 flex-wrap">
+        <div class="d-flex align-items-center gap-3">
+          <div class="logo-box"><i class="bi bi-cart3"></i></div>
+          <span class="store-name">Mercado Bom Preço</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+          <span class="fw-bold">Olá, <span id="current-user-name">cliente</span></span>
+          <button type="button" class="btn btn-accent" id="logout-button">
+            <i class="bi bi-box-arrow-right me-1"></i>Sair
+          </button>
+        </div>
       </header>
 
       <!-- [INTEGRAÇÃO PDV]: Banner promocional gerenciável (config.banner_url, config.banner_texto) -->
@@ -287,6 +295,8 @@
 
       <a href="#inicio" class="btn btn-primary-store btn-xl px-5"><i class="bi bi-arrow-repeat me-2"></i>NOVA COMPRA</a>
     
+    <script src="app/login/auth.js"></script>
+    <script>window.Auth.protectPage();</script>
     <script src="app/dashboard/js/vendas.js"></script>
     <script src="app/dashboard/js/index2.js"></script>
     </section>

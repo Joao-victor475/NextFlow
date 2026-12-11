@@ -1,10 +1,20 @@
         :root {
-            --bg-primary: #1C6EE8;
-            --text-highlight: #2246C8;
+            --bg-primary: #0b78f4;
+            --text-highlight: #17231d;
             --card-bg: #ffffff;
-            --text-light: #FFFFFF;
-            --accent-yellow: #FFC938;
-            --button-shadow: #5C6D8A;
+            --text-light: #ffffff;
+            --accent-yellow: #FFC62B;
+            --button-shadow: #d9dfd5;
+            --surface: #ffffff;
+            --border: #d9dfd5;
+            --muted: #65748b;
+            --primary-soft: #E3F5EC;
+        }
+
+        body {
+            background: var(--bg, #F4F6F1) !important;
+            color: var(--muted) !important;
+            font-family: 'Bricolage Grotesque', system-ui, sans-serif;
         }
 
         .brand-header {
@@ -18,9 +28,9 @@
         }
 
         .brand-card {
-            background-color: var(--text-light);
-            border: 1px solid rgba(92, 109, 138, 0.18);
-            box-shadow: 0 4px 14px rgba(34, 70, 200, 0.05);
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 14px rgba(11, 120, 244, 0.05);
         }
 
         .brand-title {
@@ -44,6 +54,20 @@
             box-shadow: 0 1px 0 var(--button-shadow);
         }
 
+        .brand-nav-button {
+            border: 1px solid var(--accent-yellow);
+            background: var(--accent-yellow);
+            color: #17231d;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .brand-nav-button:hover,
+        .brand-nav-button:focus-visible {
+            color: #17231d;
+            filter: brightness(0.95);
+        }
+
         .brand-select {
             background-color: var(--text-highlight);
             color: var(--text-light);
@@ -64,14 +88,14 @@
         }
 
         .brand-tooltip {
-            background-color: var(--text-highlight);
+            background-color: #17231d;
             color: var(--text-light);
             box-shadow: 0 10px 24px rgba(34, 70, 200, 0.28);
             border: 1px solid rgba(255, 255, 255, 0.16);
         }
 
         .brand-toast {
-            background-color: var(--text-highlight);
+            background-color: #17231d;
             color: var(--text-light);
             box-shadow: 0 10px 25px rgba(92, 109, 138, 0.35);
             border: 1px solid rgba(255, 255, 255, 0.16);
@@ -79,12 +103,12 @@
 
         @media (prefers-color-scheme: dark) {
             .brand-card {
-                background-color: #1e293b;
-                border-color: #334155;
-                box-shadow: none;
+                background-color: var(--surface);
+                border-color: var(--border);
+                box-shadow: 0 4px 14px rgba(11, 120, 244, 0.05);
             }
             .brand-title {
-                color: #ffffff;
+                color: var(--text-highlight);
             }
             .brand-progress-track {
                 background-color: #334155;

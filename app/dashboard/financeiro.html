@@ -10,10 +10,9 @@
     <!-- Carregando Tailwind CSS para estilização -->
     <link rel="stylesheet" href="css/financ.css">
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&display=swap" rel="stylesheet">
     <!-- Carregando D3.js para visualização de dados -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <!-- Carregando Fonte Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Carregando Lucide Icons via CDN -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <script>
@@ -22,15 +21,15 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
+                        sans: ['Bricolage Grotesque', 'sans-serif'],
                     },  
                     colors: {
                         brand: {
-                            primary: '#1C6EE8',
-                            royal: '#2246C8',
-                            ice: '#F6F7F9',
-                            yellow: '#FFC938',
-                            slate: '#5C6D8A',
+                            primary: '#0b78f4',
+                            royal: '#17231d',
+                            ice: '#F4F6F1',
+                            yellow: '#FFC62B',
+                            slate: '#65748b',
                         }
                     }
                 }
@@ -39,26 +38,26 @@
     </script>
     <script src="js/vendas.js"></script>
 </head>
-<body class="bg-white dark:bg-white text-[#5C6D8A] dark:text-slate-100 font-sans antialiased transition-colors duration-200">
+<body class="text-[#65748b] font-sans antialiased transition-colors duration-200">
 
     <!-- Container Principal -->
     <div class="min-h-screen flex flex-col">
         
         <!-- Cabeçalho / Barra Superior -->
         <header class="brand-header sticky top-0 z-30 shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="brand-logo-box p-2 rounded-xl shadow-sm">
                         <i data-lucide="trending-up" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <h1 class="text-lg font-bold tracking-tight text-white">FinançasPro</h1>
-                        <p class="text-xs text-[#F6F7F9]/90 hidden sm:block">Visão Geral de Performance Comercial</p>
+                        <p class="text-xs text-white/90 hidden sm:block">Visão Geral de Performance Comercial</p>
                     </div>
                 </div>
 
                 <!-- Controles / Filtros -->
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center justify-end gap-3">
                     <label for="yearFilter" class="sr-only">Selecionar Ano</label>
                     <select id="yearFilter" class="brand-select text-sm font-medium rounded-xl px-4 py-2.5 cursor-pointer">
                         <option value="2026" selected>Ano: 2026</option>
@@ -68,16 +67,28 @@
                         <i data-lucide="download" class="w-4 h-4"></i>
                         <span class="hidden sm:inline">Exportar Relatório</span>
                     </button>
+                    <a class="brand-nav-button text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2" href="estoque.html">
+                        <i data-lucide="package" class="w-4 h-4"></i>
+                        <span>Estoque</span>
+                    </a>
+                    <span class="hidden lg:inline text-sm font-semibold text-white">Olá, <span id="current-user-name">usuário</span></span>
+                    <button id="logout-button" class="brand-nav-button text-sm font-bold px-4 py-2.5 rounded-xl flex items-center gap-2" type="button">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Sair</span>
+                    </button>
                 </div>
             </div>
         </header>
+
+        <script src="../login/auth.js"></script>
+        <script>window.Auth.protectPage();</script>
 
         <!-- Conteúdo Principal -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
             
             <!-- Notificação Toast (Substitui alert) -->
             <div id="toastNotification" class="brand-toast hidden fixed bottom-5 right-5 px-5 py-3.5 rounded-2xl flex items-center gap-3 z-50 transition-all duration-300 transform translate-y-2 opacity-0">
-                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#FFC938]"></i>
+                <i data-lucide="check-circle-2" class="w-5 h-5 text-[#FFC62B]"></i>
                 <span id="toastMessage" class="text-sm font-medium">Ação realizada com sucesso!</span>
             </div>
 
@@ -86,14 +97,14 @@
                 <!-- Card 1: Faturamento Total -->
                 <div class="brand-card p-6 rounded-2xl">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Faturamento Anual</span>
-                        <div class="p-2.5 bg-[#1C6EE8]/10 text-[#1C6EE8] dark:text-blue-400 rounded-xl">
+                        <span class="text-sm font-medium text-[#65748b]">Faturamento Anual</span>
+                        <div class="p-2.5 bg-[#0b78f4]/10 text-[#0b78f4] rounded-xl">
                             <i data-lucide="dollar-sign" class="w-5 h-5"></i>
                         </div>
                     </div>
                     <div class="flex items-baseline justify-between">
                         <h2 id="kpiTotal" class="brand-title text-2xl font-bold">R$ 0,00</h2>
-                        <span id="kpiTotalGrowth" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#1C6EE8]/15 text-[#2246C8] dark:bg-blue-900/40 dark:text-blue-300">
+                        <span id="kpiTotalGrowth" class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#E3F5EC] text-[#0b78f4]">
                             +14.2%
                         </span>
                     </div>
@@ -102,14 +113,14 @@
                 <!-- Card 2: Média Mensal -->
                 <div class="brand-card p-6 rounded-2xl">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Média Mensal</span>
-                        <div class="p-2.5 bg-[#2246C8]/10 text-[#2246C8] dark:text-blue-300 rounded-xl">
+                        <span class="text-sm font-medium text-[#65748b]">Média Mensal</span>
+                        <div class="p-2.5 bg-[#E3F5EC] text-[#0b78f4] rounded-xl">
                             <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
                         </div>
                     </div>
                     <div class="flex items-baseline justify-between">
                         <h2 id="kpiAvg" class="brand-title text-2xl font-bold">R$ 0,00</h2>
-                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F6F7F9] dark:bg-slate-700 text-[#2246C8] dark:text-slate-200 border border-[#5C6D8A]/20">
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#F4F6F1] text-[#17231d] border border-[#d9dfd5]">
                             Meta: R$ 5k
                         </span>
                     </div>
@@ -118,14 +129,14 @@
                 <!-- Card 3: Melhor Mês -->
                 <div class="brand-card p-6 rounded-2xl">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Melhor Mês</span>
-                        <div class="p-2.5 bg-[#FFC938]/25 text-[#2246C8] dark:text-[#FFC938] rounded-xl">
+                        <span class="text-sm font-medium text-[#65748b]">Melhor Mês</span>
+                        <div class="p-2.5 bg-[#FFC62B]/25 text-[#17231d] rounded-xl">
                             <i data-lucide="award" class="w-5 h-5"></i>
                         </div>
                     </div>
                     <div class="flex items-baseline justify-between">
                         <h2 id="kpiBestMonth" class="brand-title text-2xl font-bold">-</h2>
-                        <span id="kpiBestValue" class="text-xs font-semibold text-[#5C6D8A] dark:text-slate-400">
+                        <span id="kpiBestValue" class="text-xs font-semibold text-[#65748b]">
                             R$ 0,00
                         </span>
                     </div>
@@ -134,15 +145,15 @@
                 <!-- Card 4: Atingimento da Meta -->
                 <div class="brand-card p-6 rounded-2xl">
                     <div class="flex items-center justify-between mb-4">
-                        <span class="text-sm font-medium text-[#5C6D8A] dark:text-slate-400">Atingimento da Meta</span>
-                        <div class="p-2.5 bg-[#1C6EE8]/10 text-[#1C6EE8] dark:text-blue-400 rounded-xl">
+                        <span class="text-sm font-medium text-[#65748b]">Atingimento da Meta</span>
+                        <div class="p-2.5 bg-[#0b78f4]/10 text-[#0b78f4] rounded-xl">
                             <i data-lucide="target" class="w-5 h-5"></i>
                         </div>
                     </div>
                     <div class="space-y-2">
                         <div class="flex items-baseline justify-between">
                             <h2 id="kpiTargetPct" class="brand-title text-2xl font-bold">0%</h2>
-                            <span class="text-xs text-[#5C6D8A] dark:text-slate-400">Alvo: R$ 5k</span>
+                            <span class="text-xs text-[#65748b]">Alvo: R$ 5k</span>
                         </div>
                         <div class="brand-progress-track w-full rounded-full h-2.5 overflow-hidden">
                             <div id="kpiTargetBar" class="brand-progress-fill h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -167,22 +178,22 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                     <div>
                         <h3 class="brand-title text-lg font-bold">Desempenho de Vendas Mensais</h3>
-                        <p class="text-sm text-[#5C6D8A] dark:text-slate-400">Comparativo de receita realizada vs. meta estipulada (em R$)</p>
+                        <p class="text-sm text-[#65748b]">Comparativo de receita realizada vs. meta estipulada (em R$)</p>
                     </div>
                     
                     <!-- Legenda Visual -->
                     <div class="flex items-center gap-5 text-xs font-medium">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-sm bg-[#1C6EE8] inline-block"></span>
-                            <span class="text-[#5C6D8A] dark:text-slate-300">Acima da Meta</span>
+                            <span class="w-3 h-3 rounded-sm bg-[#0b78f4] inline-block"></span>
+                            <span class="text-[#65748b]">Acima da Meta</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-sm bg-[#5C6D8A]/50 dark:bg-slate-500 inline-block"></span>
-                            <span class="text-[#5C6D8A] dark:text-slate-300">Abaixo da Meta</span>
+                            <span class="w-3 h-3 rounded-sm bg-[#65748b]/50 inline-block"></span>
+                            <span class="text-[#65748b]">Abaixo da Meta</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <span class="w-4 border-t-2 border-dashed border-[#FFC938] inline-block"></span>
-                            <span class="text-[#5C6D8A] dark:text-slate-300">Meta (R$ 80k)</span>
+                            <span class="w-4 border-t-2 border-dashed border-[#FFC62B] inline-block"></span>
+                            <span class="text-[#65748b]">Meta (R$ 80k)</span>
                         </div>
                     </div>
                 </div>
@@ -192,13 +203,13 @@
                     <div id="chartContainer" class="w-full h-80 sm:h-96"></div>
                     <!-- Tooltip Flutuante -->
                     <div id="chartTooltip" class="brand-tooltip pointer-events-none opacity-0 absolute text-xs rounded-xl py-2.5 px-3.5 transition-opacity duration-150 z-20">
-                        <div id="tooltipMonth" class="font-bold text-sm mb-1 text-[#FFC938]">Mês</div>
+                        <div id="tooltipMonth" class="font-bold text-sm mb-1 text-[#FFC62B]">Mês</div>
                         <div class="flex justify-between gap-4">
-                            <span class="text-[#F6F7F9]/85">Vendas:</span>
+                            <span class="text-white/85">Vendas:</span>
                             <span id="tooltipSales" class="font-semibold">R$ 0</span>
                         </div>
                         <div class="flex justify-between gap-4">
-                            <span class="text-[#F6F7F9]/85">Meta:</span>
+                            <span class="text-white/85">Meta:</span>
                             <span id="tooltipTarget" class="font-semibold">R$ 0</span>
                         </div>
                         <div id="tooltipDiff" class="mt-1 pt-1 border-t border-white/20 font-medium text-right"></div>
@@ -208,16 +219,16 @@
 
             <!-- Tabela Detalhada de Fechamento Mensal -->
             <section class="brand-card rounded-2xl overflow-hidden">
-                <div class="p-6 border-b border-[#5C6D8A]/15 dark:border-slate-700 flex items-center justify-between">
+                <div class="p-6 border-b border-[#d9dfd5] flex items-center justify-between">
                     <div>
                         <h3 class="brand-title text-base font-bold">Detalhamento Mensal</h3>
-                        <p class="text-xs text-[#5C6D8A] dark:text-slate-400">Valores consolidados por mês de competência</p>
+                        <p class="text-xs text-[#65748b]">Valores consolidados por mês de competência</p>
                     </div>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="bg-[#F6F7F9] dark:bg-slate-900/60 text-[#2246C8] dark:text-slate-300 text-xs uppercase tracking-wider border-b border-[#5C6D8A]/15 dark:border-slate-700">
+                            <tr class="bg-[#E3F5EC] text-[#17231d] text-xs uppercase tracking-wider border-b border-[#d9dfd5]">
                                 <th class="py-3.5 px-6 font-semibold">Mês</th>
                                 <th class="py-3.5 px-6 font-semibold">Vendas Realizadas</th>
                                 <th class="py-3.5 px-6 font-semibold">Meta Mensal</th>
@@ -225,7 +236,7 @@
                                 <th class="py-3.5 px-6 font-semibold">Status</th>
                             </tr>
                         </thead>
-                        <tbody id="salesTableBody" class="divide-y divide-[#5C6D8A]/15 dark:divide-slate-700 text-sm">
+                        <tbody id="salesTableBody" class="divide-y divide-[#d9dfd5] text-sm">
                             <!-- Linhas geradas dinamicamente via JS -->
                         </tbody>
                     </table>
@@ -297,19 +308,19 @@
                 const isPositive = diff >= 0;
 
                 const row = document.createElement('tr');
-                row.className = 'hover:bg-[#F6F7F9] dark:hover:bg-slate-700/40 transition-colors';
+                row.className = 'hover:bg-[#F4F6F1] transition-colors';
                 row.innerHTML = `
-                    <td class="py-3.5 px-6 font-medium text-[#2246C8] dark:text-white">${item.fullMonth}</td>
-                    <td class="py-3.5 px-6 font-semibold text-slate-800 dark:text-slate-200">${formatBRL(item.sales)}</td>
-                    <td class="py-3.5 px-6 text-[#5C6D8A] dark:text-slate-400">${formatBRL(item.target)}</td>
-                    <td class="py-3.5 px-6 font-semibold ${isPositive ? 'text-[#1C6EE8] dark:text-blue-400' : 'text-[#5C6D8A] dark:text-slate-400'}">
+                    <td class="py-3.5 px-6 font-medium text-[#17231d]">${item.fullMonth}</td>
+                    <td class="py-3.5 px-6 font-semibold text-[#17231d]">${formatBRL(item.sales)}</td>
+                    <td class="py-3.5 px-6 text-[#65748b]">${formatBRL(item.target)}</td>
+                    <td class="py-3.5 px-6 font-semibold ${isPositive ? 'text-[#0b78f4]' : 'text-[#65748b]'}">
                         ${isPositive ? '+' : ''}${diffPct}%
                     </td>
                     <td class="py-3.5 px-6">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
                             isPositive 
-                            ? 'bg-[#FFC938]/25 text-[#2246C8] dark:bg-[#FFC938]/20 dark:text-[#FFC938]' 
-                            : 'bg-[#F6F7F9] text-[#5C6D8A] dark:bg-slate-700 dark:text-slate-300'
+                            ? 'bg-[#FFC62B]/25 text-[#17231d]'
+                            : 'bg-[#F4F6F1] text-[#65748b]'
                         }">
                             ${isPositive ? 'Meta Batida' : 'Abaixo da Meta'}
                         </span>
@@ -331,8 +342,8 @@
             const innerHeight = height - margin.top - margin.bottom;
 
             const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            const axisColor = isDark ? '#94a3b8' : '#5C6D8A';
-            const gridColor = isDark ? '#334155' : '#e2e8f0';
+            const axisColor = isDark ? '#65748b' : '#65748b';
+            const gridColor = isDark ? '#d9dfd5' : '#d9dfd5';
 
             const svg = d3.select('#chartContainer')
                 .append('svg')
@@ -395,10 +406,10 @@
                 .attr('y', innerHeight)
                 .attr('height', 0)
                 .attr('rx', 6)
-                .attr('fill', d => d.sales >= d.target ? '#1C6EE8' : (isDark ? '#64748b' : '#5C6D8A'))
+                .attr('fill', d => d.sales >= d.target ? '#0b78f4' : '#65748b')
                 .attr('fill-opacity', d => d.sales >= d.target ? 1 : 0.65)
                 .on('mouseover', function(event, d) {
-                    d3.select(this).attr('fill', d.sales >= d.target ? '#2246C8' : '#5C6D8A').attr('fill-opacity', 1);
+                    d3.select(this).attr('fill', d.sales >= d.target ? '#095fbd' : '#65748b').attr('fill-opacity', 1);
                     
                     const diff = d.sales - d.target;
                     const isPositive = diff >= 0;
@@ -409,7 +420,7 @@
                     
                     const diffEl = document.getElementById('tooltipDiff');
                     diffEl.textContent = `${isPositive ? '+' : ''}${formatBRL(diff)} vs meta`;
-                    diffEl.className = `mt-1 pt-1 border-t border-white/20 font-semibold text-right ${isPositive ? 'text-[#FFC938]' : 'text-[#F6F7F9]/80'}`;
+                    diffEl.className = `mt-1 pt-1 border-t border-white/20 font-semibold text-right ${isPositive ? 'text-[#FFC62B]' : 'text-white/80'}`;
                     
                     tooltip.style.opacity = '1';
                 })
@@ -427,7 +438,7 @@
                 })
                 .on('mouseout', function(event, d) {
                     d3.select(this)
-                        .attr('fill', d.sales >= d.target ? '#1C6EE8' : (isDark ? '#64748b' : '#5C6D8A'))
+                        .attr('fill', d.sales >= d.target ? '#0b78f4' : '#65748b')
                         .attr('fill-opacity', d.sales >= d.target ? 1 : 0.65);
                     tooltip.style.opacity = '0';
                 })
@@ -444,7 +455,7 @@
                 .attr('x2', innerWidth)
                 .attr('y1', y(avgTarget))
                 .attr('y2', y(avgTarget))
-                .attr('stroke', '#FFC938')
+                .attr('stroke', '#FFC62B')
                 .attr('stroke-width', 2.5)
                 .attr('stroke-dasharray', '6,4');
         }

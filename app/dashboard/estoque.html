@@ -79,10 +79,22 @@
         <div class="stock-subtitle"><i class="bi bi-box-seam me-1"></i>Controle de Estoque</div>
       </div>
     </div>
-    <a class="btn btn-cancel" href="../../index2.html">
-      <i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline">Voltar ao </span>PDV
-    </a>
+    <div class="d-flex align-items-center justify-content-end gap-2 flex-wrap">
+      <span class="text-white fw-bold me-2">Olá, <span id="current-user-name">usuário</span></span>
+      <a class="btn btn-accent" href="financeiro.html">
+        <i class="bi bi-graph-up-arrow me-1"></i>Financeiro
+      </a>
+      <a class="btn btn-cancel" href="../../index2.html">
+        <i class="bi bi-arrow-left me-1"></i><span class="d-none d-sm-inline">Voltar ao </span>PDV
+      </a>
+      <button class="btn btn-outline-light" id="logout-button" type="button">
+        <i class="bi bi-box-arrow-right me-1"></i>Sair
+      </button>
+    </div>
   </header>
+
+  <script src="../login/auth.js"></script>
+  <script>window.Auth.protectPage();</script>
 
   <main class="stock-main">
     <div id="stock-alert" class="alert alert-danger d-none" role="alert"></div>

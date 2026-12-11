@@ -29,9 +29,9 @@ html {
     scroll-behavior: smooth
 }
 
-/* body {
-    font-family: 'Bricolage
- Grotesque',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:1.15rem;margin:0} */
+body {
+    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
+}
     .btn {
         font-weight: 700;
         border-radius: 20px
